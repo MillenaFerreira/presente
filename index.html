@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O Teu Presente de Natal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #064e3b; /* Verde Floresta */
+            /* Permitir scroll vertical e esconder o horizontal */
+            overflow-y: auto;
+            overflow-x: hidden;
+            color: white;
+            min-height: 100vh;
+        }
+        .christmas-title {
+            font-family: 'Mountains of Christmas', cursive;
+        }
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Neve */
+        .snowflake {
+            color: #fff;
+            font-size: 1.2em;
+            position: fixed;
+            top: -10%;
+            z-index: 9999;
+            user-select: none;
+            cursor: default;
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            0% { top: -10%; }
+            100% { top: 110%; }
+        }
+
+        .hidden-step {
+            display: none !important;
+        }
+
+        .btn-christmas {
+            background: #b91c1c; /* Vermelho Natal */
+            transition: all 0.3s ease;
+        }
+        .btn-christmas:hover {
+            background: #991b1b;
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(185, 28, 28, 0.5);
+        }
+
+        /* Garantir que o conteúdo tenha espaço para scroll em telas pequenas */
+        .step-container {
+            padding: 2rem 1rem;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="relative">
+
+    <!-- Contentor de Neve (será preenchido via JS) -->
+    <div id="snow-container"></div>
+
+    <!-- PASSO 1: O CADEADO NATALINO -->
+    <div id="step1" class="step-container fade-in z-10">
+        <div class="text-center p-8 bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl shadow-2xl max-w-sm w-full">
+            <div class="mb-6 flex justify-center">
+                <div id="lockIcon" class="bg-red-600 p-6 rounded-full text-white shadow-lg transition-all duration-500">
+                    <svg id="svgLock" xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+            </div>
+            <h1 class="christmas-title text-4xl mb-2">Magia de Natal</h1>
+            <p class="text-red-100 mb-6 opacity-80">Digita o dia mais especial de Dezembro para abrir o teu presente.</p>
+            
+            <div class="relative mb-4">
+                <input type="text" id="dateInput" placeholder="Que dia é?" 
+                    class="w-full px-4 py-3 rounded-xl bg-white/20 border-2 border-white/30 focus:border-yellow-400 outline-none text-center text-xl font-bold tracking-widest text-white placeholder-white/50 transition-all">
+            </div>
+            
+            <button onclick="checkUnlock()" class="btn-christmas w-full text-white font-bold py-3 rounded-xl shadow-lg">
+                Abrir Presente 🎄
+            </button>
+            <p id="errorMsg" class="text-yellow-300 text-sm mt-3 opacity-0 transition-opacity">Ainda não é esse o dia... Tenta de novo!</p>
+        </div>
+    </div>
+
+    <!-- PASSO 2: A IMAGEM -->
+    <div id="step2" class="step-container hidden-step fade-in z-10">
+        <h2 class="christmas-title text-5xl text-yellow-400 mb-6 drop-shadow-md text-center">Uma Memória Especial...</h2>
+        <div class="relative group cursor-pointer max-w-2xl w-full" onclick="goToGift()">
+            <div class="absolute -inset-2 bg-gradient-to-r from-red-600 via-yellow-500 to-green-600 rounded-2xl blur opacity-40 group-hover:opacity-100 transition duration-1000"></div>
+            <div class="relative bg-white rounded-2xl overflow-hidden shadow-2xl transition-transform hover:scale-[1.01]">
+                <img src="./1.jpg" 
+                     alt="Natal" 
+                     class="w-full h-auto object-contain max-h-[70vh]"
+                     onerror="this.src='https://via.placeholder.com/800x600?text=A+Tua+Foto+de+Natal'">
+                <div class="p-6 bg-red-700 text-white text-center">
+                    <p class="italic text-lg">Hoje além de uma data comemorativa tem outra data importante para você...</p>
+                    <p class="text-sm mt-2 opacity-80">(Toca na foto para continuar)</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PASSO 3: O PRESENTE FINAL -->
+    <div id="step3" class="step-container hidden-step fade-in z-10">
+        <div class="mb-8 relative text-center">
+            <div class="text-[100px] animate-bounce">🎁</div>
+            <div class="absolute top-0 left-1/2 -translate-x-1/2 text-4xl animate-pulse">✨</div>
+        </div>
+        <h1 class="christmas-title text-6xl text-yellow-400 mb-6 drop-shadow-lg text-center">Feliz Natal!</h1>
+        <div class="bg-white p-8 rounded-3xl shadow-2xl max-w-lg border-t-8 border-red-600 text-gray-800 mb-10">
+            <p class="text-lg leading-relaxed mb-6 font-medium text-justify">
+                Neste dia 25 além de ser comemorado o Natal também é o aniversário da sua vó, infelizmente vida ela não pode estar aqui, mas acho que isso é uma forma de demonstração de que ela sempre vai estar com você, eu espero que goste, eu sei que já tá chorando, mas não chora, ela tá aí com você. Te amo amor, que esta pequena surpresa te lembre do quanto és especial, eu te amo muito amor!
+            </p>
+            
+            <div class="rounded-xl overflow-hidden mb-6 shadow-md border border-gray-100">
+                <img src="./2.jpg" alt="Foto Especial" class="w-full h-auto" onerror="this.style.display='none'">
+            </div>
+
+            <div class="flex justify-center space-x-4 mb-6 text-3xl">
+                <span>🎄</span>
+                <span>⭐</span>
+                <span>🦌</span>
+            </div>
+            <button onclick="location.reload()" class="w-full text-red-600 hover:text-red-800 font-bold text-sm uppercase tracking-widest transition-colors py-2 border border-red-100 rounded-lg">
+                Reiniciar Magia
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Gerador de Neve
+        function createSnow() {
+            const container = document.getElementById('snow-container');
+            const flakes = ['❄', '•', '❅', '❆'];
+            
+            setInterval(() => {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.innerText = flakes[Math.floor(Math.random() * flakes.length)];
+                snowflake.style.left = Math.random() * 100 + 'vw';
+                snowflake.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                snowflake.style.opacity = Math.random();
+                snowflake.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                
+                container.appendChild(snowflake);
+                
+                setTimeout(() => {
+                    snowflake.remove();
+                }, 5000);
+            }, 200);
+        }
+
+        function checkUnlock() {
+            const input = document.getElementById('dateInput').value;
+            const error = document.getElementById('errorMsg');
+            const lockIcon = document.getElementById('lockIcon');
+
+            if (input === "25") {
+                document.getElementById('svgLock').innerHTML = '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>';
+                lockIcon.classList.replace('bg-red-600', 'bg-yellow-500');
+                
+                setTimeout(() => {
+                    document.getElementById('step1').classList.add('hidden-step');
+                    document.getElementById('step2').classList.remove('hidden-step');
+                    window.scrollTo(0, 0); // Reset scroll position
+                }, 800);
+            } else {
+                error.style.opacity = "1";
+                setTimeout(() => { error.style.opacity = "0"; }, 2000);
+            }
+        }
+
+        function goToGift() {
+            document.getElementById('step2').classList.add('hidden-step');
+            document.getElementById('step3').classList.remove('hidden-step');
+            window.scrollTo(0, 0); // Reset scroll position
+            
+            for (let i = 0; i < 60; i++) {
+                createCelebrationElement();
+            }
+        }
+
+        function createCelebrationElement() {
+            const el = document.createElement('div');
+            el.innerText = ['✨', '⭐', '❄️', '🔴', '🟢'][Math.floor(Math.random() * 5)];
+            el.style.position = 'fixed';
+            el.style.left = '50vw';
+            el.style.top = '50vh';
+            el.style.zIndex = '100';
+            el.style.fontSize = '24px';
+            el.style.transition = `all ${Math.random() * 2 + 1}s cubic-bezier(0.25, 0.46, 0.45, 0.94)`;
+            document.body.appendChild(el);
+
+            const destX = (Math.random() - 0.5) * 1000;
+            const destY = (Math.random() - 0.5) * 1000;
+
+            setTimeout(() => {
+                el.style.transform = `translate(${destX}px, ${destY}px) rotate(${Math.random() * 720}deg)`;
+                el.style.opacity = '0';
+            }, 10);
+
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        window.onload = createSnow;
+
+        document.getElementById('dateInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') checkUnlock();
+        });
+    </script>
+</body>
+</html>
